@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Lip Dubbing Image Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(90deg, #4f6df5, #3a56d5);
+            color: white;
+            padding: 25px 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        header h1 i {
+            color: #ff7ee6;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 30px;
+            gap: 30px;
+        }
+
+        .control-panel {
+            flex: 1;
+            min-width: 300px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .preview-panel {
+            flex: 1;
+            min-width: 300px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            color: #4f6df5;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eaeaea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: #ff7ee6;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 1.05rem;
+        }
+
+        .input-group input, 
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus, 
+        .input-group select:focus,
+        .input-group textarea:focus {
+            border-color: #4f6df5;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(79, 109, 245, 0.2);
+        }
+
+        .input-group textarea {
+            height: 120px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .file-upload {
+            border: 2px dashed #aaa;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background-color: #fefefe;
+        }
+
+        .file-upload:hover {
+            border-color: #4f6df5;
+            background-color: #f8faff;
+        }
+
+        .file-upload i {
+            font-size: 3rem;
+            color: #4f6df5;
+            margin-bottom: 15px;
+        }
+
+        .file-upload p {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        #image-preview {
+            width: 100%;
+            height: 250px;
+            border-radius: 10px;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 2px dashed #ccc;
+        }
+
+        #image-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        #image-preview i {
+            font-size: 4rem;
+            color: #aaa;
+        }
+
+        .audio-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .audio-controls button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background-color: #4f6df5;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .audio-controls button:hover {
+            background-color: #3a56d5;
+            transform: translateY(-2px);
+        }
+
+        .audio-controls button:disabled {
+            background-color: #aaa;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .audio-visualizer {
+            flex: 1;
+            height: 40px;
+            background-color: #f0f0f0;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .audio-bar {
+            position: absolute;
+            bottom: 0;
+            width: 4px;
+            background-color: #4f6df5;
+            margin: 0 1px;
+            border-radius: 2px 2px 0 0;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(90deg, #ff7ee6, #ff4bc8);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 126, 230, 0.4);
+        }
+
+        .generate-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .output-preview {
+            flex: 1;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            overflow: hidden;
+            background-color: #f0f0f0;
+            min-height: 250px;
+            border: 2px dashed #ccc;
+        }
+
+        .output-preview video,
+        .output-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading i {
+            font-size: 3rem;
+            color: #4f6df5;
+            margin-bottom: 15px;
+        }
+
+        .loading p {
+            font-size: 1.2rem;
+            color: #666;
+        }
+
+        .spinner {
+            animation: spin 1.5s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            background-color: #f8f9fa;
+            color: #666;
+            border-top: 1px solid #eee;
+            font-size: 0.95rem;
+        }
+
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .feature {
+            background-color: #eef2ff;
+            padding: 8px 15px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            color: #4f6df5;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .control-panel, .preview-panel {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-lips"></i> AI Lip Dubbing Generator</h1>
+            <p>Upload an image, add audio or text, and generate a talking head with perfectly synced lip movements using AI technology.</p>
+            <div class="features">
+                <div class="feature"><i class="fas fa-image"></i> Image Upload</div>
+                <div class="feature"><i class="fas fa-microphone"></i> Voice Recording</div>
+                <div class="feature"><i class="fas fa-text-height"></i> Text-to-Speech</div>
+                <div class="feature"><i class="fas fa-sync-alt"></i> Lip Sync</div>
+                <div class="feature"><i class="fas fa-download"></i> Download Video</div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="control-panel">
+                <h2 class="section-title"><i class="fas fa-cogs"></i> Controls</h2>
+                
+                <div class="input-group">
+                    <label for="image-upload"><i class="fas fa-file-image"></i> Upload Face Image</label>
+                    <div class="file-upload" id="image-upload-area">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click to upload or drag and drop</p>
+                        <p>PNG, JPG up to 5MB</p>
+                        <input type="file" id="image-upload" accept="image/*" style="display: none;">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="audio-source"><i class="fas fa-music"></i> Audio Source</label>
+                    <select id="audio-source">
+                        <option value="upload">Upload Audio File</option>
+                        <option value="record">Record Microphone</option>
+                        <option value="tts">Text-to-Speech</option>
+                    </select>
+                </div>
+
+                <div id="audio-upload-group" class="input-group">
+                    <label for="audio-upload"><i class="fas fa-file-audio"></i> Upload Audio</label>
+                    <div class="file-upload" id="audio-upload-area">
+                        <i class="fas fa-file-audio"></i>
+                        <p>Click to upload MP3, WAV, or OGG</p>
+                        <p>Up to 10MB</p>
+                        <input type="file" id="audio-upload" accept="audio/*" style="display: none;">
+                    </div>
+                </div>
+
+                <div id="tts-group" class="input-group" style="display: none;">
+                    <label for="tts-text"><i class="fas fa-text-height"></i> Text to Convert to Speech</label>
+                    <textarea id="tts-text" placeholder="Enter the text you want to convert to speech. The AI will generate audio and sync the lip movements to match...">Hello! Welcome to the AI Lip Dubbing Generator. This tool can create realistic lip movements that match any audio.</textarea>
+                    
+                    <div class="input-group">
+                        <label for="tts-voice">Voice Style</label>
+                        <select id="tts-voice">
+                            <option value="female1">Female Voice 1</option>
+                            <option value="female2">Female Voice 2</option>
+                            <option value="male1">Male Voice 1</option>
+                            <option value="male2">Male Voice 2</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="recording-group" class="input-group" style="display: none;">
+                    <label><i class="fas fa-microphone"></i> Record Audio</label>
+                    <div class="audio-controls">
+                        <button id="record-btn"><i class="fas fa-microphone"></i> Start Recording</button>
+                        <button id="stop-btn" disabled><i class="fas fa-stop"></i> Stop</button>
+                        <div class="audio-visualizer" id="audio-visualizer">
+                            <!-- Audio bars will be generated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="dubbing-style"><i class="fas fa-theater-masks"></i> Dubbing Style</label>
+                    <select id="dubbing-style">
+                        <option value="realistic">Realistic</option>
+                        <option value="cartoon">Cartoon</option>
+                        <option value="subtle">Subtle</option>
+                        <option value="exaggerated">Exaggerated</option>
+                    </select>
+                </div>
+
+                <button class="generate-btn" id="generate-btn">
+                    <i class="fas fa-magic"></i> Generate Lip Dubbing
+                </button>
+
+                <div class="loading" id="loading">
+                    <i class="fas fa-sync-alt spinner"></i>
+                    <p>Processing image and audio... This may take up to 30 seconds.</p>
+                    <p>Generating lip movements and creating output video...</p>
+                </div>
+            </div>
+
+            <div class="preview-panel">
+                <h2 class="section-title"><i class="fas fa-play-circle"></i> Preview</h2>
+                
+                <div id="image-preview">
+                    <i class="fas fa-user"></i>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fas fa-volume-up"></i> Audio Preview</label>
+                    <div class="audio-controls">
+                        <button id="play-audio-btn" disabled><i class="fas fa-play"></i> Play Audio</button>
+                        <button id="pause-audio-btn" disabled><i class="fas fa-pause"></i> Pause</button>
+                        <audio id="audio-player" style="display: none;"></audio>
+                    </div>
+                </div>
+
+                <h2 class="section-title"><i class="fas fa-video"></i> Output</h2>
+                
+                <div class="output-preview" id="output-preview">
+                    <p>Generated video will appear here</p>
+                </div>
+
+                <div class="input-group" style="margin-top: 20px;">
+                    <button id="download-btn" disabled style="width: 100%; padding: 15px; background-color: #10b981; color: white; border: none; border-radius: 10px; font-weight: 600; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                        <i class="fas fa-download"></i> Download Video
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p><i class="fas fa-info-circle"></i> This is a demo interface for an AI Lip Dubbing Generator. For full functionality, integration with a backend AI service (like Wav2Lip or SadTalker) would be required.</p>
+            <p style="margin-top: 10px;">&copy; 2023 AI Lip Dubbing Generator | Powered by AI Lip Sync Technology</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const imageUpload = document.getElementById('image-upload');
+            const imageUploadArea = document.getElementById('image-upload-area');
+            const imagePreview = document.getElementById('image-preview');
+            const audioUpload = document.getElementById('audio-upload');
+            const audioUploadArea = document.getElementById('audio-upload-area');
+            const audioSource = document.getElementById('audio-source');
+            const audioUploadGroup = document.getElementById('audio-upload-group');
+            const ttsGroup = document.getElementById('tts-group');
+            const recordingGroup = document.getElementById('recording-group');
+            const ttsText = document.getElementById('tts-text');
+            const recordBtn = document.getElementById('record-btn');
+            const stopBtn = document.getElementById('stop-btn');
+            const audioVisualizer = document.getElementById('audio-visualizer');
+            const playAudioBtn = document.getElementById('play-audio-btn');
+            const pauseAudioBtn = document.getElementById('pause-audio-btn');
+            const audioPlayer = document.getElementById('audio-player');
+            const generateBtn = document.getElementById('generate-btn');
+            const loading = document.getElementById('loading');
+            const outputPreview = document.getElementById('output-preview');
+            const downloadBtn = document.getElementById('download-btn');
+            
+            // Variables
+            let uploadedImage = null;
+            let uploadedAudio = null;
+            let mediaRecorder = null;
+            let audioChunks = [];
+            let audioBars = [];
+            
+            // Create audio visualization bars
+            for (let i = 0; i < 50; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'audio-bar';
+                bar.style.height = '5px';
+                bar.style.left = `${i * 6}px`;
+                audioVisualizer.appendChild(bar);
+                audioBars.push(bar);
+            }
+            
+            // Event Listeners
+            imageUploadArea.addEventListener('click', () => imageUpload.click());
+            imageUpload.addEventListener('change', handleImageUpload);
+            
+            audioUploadArea.addEventListener('click', () => audioUpload.click());
+            audioUpload.addEventListener('change', handleAudioUpload);
+            
+            audioSource.addEventListener('change', handleAudioSourceChange);
+            
+            recordBtn.addEventListener('click', startRecording);
+            stopBtn.addEventListener('click', stopRecording);
+            
+            playAudioBtn.addEventListener('click', () => {
+                if (uploadedAudio) {
+                    audioPlayer.play();
+                    animateAudioBars();
+                }
+            });
+            
+            pauseAudioBtn.addEventListener('click', () => {
+                audioPlayer.pause();
+                resetAudioBars();
+            });
+            
+            audioPlayer.addEventListener('ended', resetAudioBars);
+            
+            generateBtn.addEventListener('click', generateLipDubbing);
+            downloadBtn.addEventListener('click', downloadOutput);
+            
+            // Functions
+            function handleImageUpload(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                if (!file.type.match('image.*')) {
+                    alert('Please select an image file (JPG, PNG, etc.)');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    uploadedImage = event.target.result;
+                    
+                    // Update preview
+                    imagePreview.innerHTML = '';
+                    const img = document.createElement('img');
+                    img.src = uploadedImage;
+                    imagePreview.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            function handleAudioUpload(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                if (!file.type.match('audio.*')) {
+                    alert('Please select an audio file (MP3, WAV, etc.)');
+                    return;
+                }
+                
+                const url = URL.createObjectURL(file);
+                uploadedAudio = url;
+                audioPlayer.src = url;
+                playAudioBtn.disabled = false;
+                pauseAudioBtn.disabled = false;
+                
+                // Update UI
+                audioUploadArea.innerHTML = `
+                    <i class="fas fa-check-circle" style="color: #10b981;"></i>
+                    <p>${file.name}</p>
+                    <p>${(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                `;
+            }
+            
+            function handleAudioSourceChange() {
+                const source = audioSource.value;
+                
+                // Hide all groups first
+                audioUploadGroup.style.display = 'none';
+                ttsGroup.style.display = 'none';
+                recordingGroup.style.display = 'none';
+                
+                // Show selected group
+                if (source === 'upload') {
+                    audioUploadGroup.style.display = 'block';
+                } else if (source === 'tts') {
+                    ttsGroup.style.display = 'block';
+                } else if (source === 'record') {
+                    recordingGroup.style.display = 'block';
+                }
+            }
+            
+            async function startRecording() {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+                    
+                    mediaRecorder.ondataavailable = (event) => {
+                        audioChunks.push(event.data);
+                    };
+                    
+                    mediaRecorder.onstop = () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                        const audioUrl = URL.createObjectURL(audioBlob);
+                        uploadedAudio = audioUrl;
+                        audioPlayer.src = audioUrl;
+                        playAudioBtn.disabled = false;
+                        pauseAudioBtn.disabled = false;
+                        
+                        // Reset recording UI
+                        recordBtn.disabled = false;
+                        stopBtn.disabled = true;
+                        recordBtn.innerHTML = '<i class="fas fa-microphone"></i> Start Recording';
+                    };
+                    
+                    mediaRecorder.start();
+                    
+                    // Update UI
+                    recordBtn.disabled = true;
+                    stopBtn.disabled = false;
+                    recordBtn.innerHTML = '<i class="fas fa-circle" style="color: #ff4bc8;"></i> Recording...';
+                    
+                    // Animate visualization while recording
+                    animateAudioBars();
+                } catch (error) {
+                    alert('Error accessing microphone: ' + error.message);
+                }
+            }
+            
+            function stopRecording() {
+                if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                    mediaRecorder.stop();
+                    // Stop all tracks
+                    mediaRecorder.stream.getTracks().forEach(track => track.stop());
+                    resetAudioBars();
+                }
+            }
+            
+            function animateAudioBars() {
+                audioBars.forEach(bar => {
+                    const randomHeight = Math.floor(Math.random() * 40) + 5;
+                    bar.style.height = `${randomHeight}px`;
+                    bar.style.backgroundColor = `#${Math.floor(Math.random()*16777215).toString(16)}`;
+                });
+                
+                if (!audioPlayer.paused && !audioPlayer.ended) {
+                    requestAnimationFrame(animateAudioBars);
+                }
+            }
+            
+            function resetAudioBars() {
+                audioBars.forEach(bar => {
+                    bar.style.height = '5px';
+                    bar.style.backgroundColor = '#4f6df5';
+                });
+            }
+            
+            function generateLipDubbing() {
+                // Validate inputs
+                if (!uploadedImage) {
+                    alert('Please upload an image first');
+                    return;
+                }
+                
+                const source = audioSource.value;
+                
+                if (source === 'upload' && !uploadedAudio) {
+                    alert('Please upload an audio file or select a different audio source');
+                    return;
+                }
+                
+                if (source === 'tts' && (!ttsText.value || ttsText.value.trim() === '')) {
+                    alert('Please enter text for text-to-speech conversion');
+                    return;
+                }
+                
+                if (source === 'record' && !uploadedAudio) {
+                    alert('Please record audio first');
+                    return;
+                }
+                
+                // Show loading
+                loading.style.display = 'block';
+                generateBtn.disabled = true;
+                
+                // Simulate processing time
+                setTimeout(() => {
+                    // In a real implementation, this would call an AI lip-sync API
+                    // For this demo, we'll create a simulated result
+                    
+                    // Hide loading
+                    loading.style.display = 'none';
+                    generateBtn.disabled = false;
+                    
+                    // Create a simulated video output
+                    outputPreview.innerHTML = '';
+                    
+                    const videoContainer = document.createElement('div');
+                    videoContainer.style.width = '100%';
+                    videoContainer.style.height = '100%';
+                    videoContainer.style.display = 'flex';
+                    videoContainer.style.flexDirection = 'column';
+                    videoContainer.style.alignItems = 'center';
+                    videoContainer.style.justifyContent = 'center';
+                    videoContainer.style.padding = '20px';
+                    
+                    const videoIcon = document.createElement('i');
+                    videoIcon.className = 'fas fa-video';
+                    videoIcon.style.fontSize = '4rem';
+                    videoIcon.style.color = '#4f6df5';
+                    videoIcon.style.marginBottom = '20px';
+                    
+                    const videoText = document.createElement('p');
+                    videoText.textContent = 'Lip-Synced Video Generated Successfully!';
+                    videoText.style.fontSize = '1.3rem';
+                    videoText.style.fontWeight = '600';
+                    videoText.style.color = '#333';
+                    videoText.style.marginBottom = '10px';
+                    videoText.style.textAlign = 'center';
+                    
+                    const videoDetails = document.createElement('p');
+                    videoDetails.textContent = 'Your image has been animated with lip movements matching the audio.';
+                    videoDetails.style.color = '#666';
+                    videoDetails.style.textAlign = 'center';
+                    videoDetails.style.marginBottom = '20px';
+                    
+                    const demoVideo = document.createElement('div');
+                    demoVideo.style.width = '200px';
+                    demoVideo.style.height = '200px';
+                    demoVideo.style.borderRadius = '10px';
+                    demoVideo.style.overflow = 'hidden';
+                    demoVideo.style.marginBottom = '20px';
+                    demoVideo.style.boxShadow = '0 10px 20px rgba(0,0,0,0.1)';
+                    
+                    // Create an animated face as a placeholder
+                    demoVideo.innerHTML = `
+                        <div style="width:100%; height:100%; background: linear-gradient(45deg, #ff7ee6, #4f6df5); position: relative;">
+                            <div style="position: absolute; width: 80px; height: 80px; background: white; border-radius: 50%; top: 40px; left: 60px;"></div>
+                            <div style="position: absolute; width: 20px; height: 20px; background: #333; border-radius: 50%; top: 60px; left: 80px;"></div>
+                            <div style="position: absolute; width: 20px; height: 20px; background: #333; border-radius: 50%; top: 60px; left: 120px;"></div>
+                            <div id="animated-mouth" style="position: absolute; width: 60px; height: 20px; background: #ff4b4b; border-radius: 10px; top: 120px; left: 70px; animation: mouthMove 0.5s infinite alternate;"></div>
+                        </div>
+                        <style>
+                            @keyframes mouthMove {
+                                0% { height: 10px; border-radius: 10px; }
+                                100% { height: 30px; border-radius: 15px; }
+                            }
+                        </style>
+                    `;
+                    
+                    videoContainer.appendChild(videoIcon);
+                    videoContainer.appendChild(videoText);
+                    videoContainer.appendChild(videoDetails);
+                    videoContainer.appendChild(demoVideo);
+                    
+                    outputPreview.appendChild(videoContainer);
+                    
+                    // Enable download button
+                    downloadBtn.disabled = false;
+                    downloadBtn.innerHTML = '<i class="fas fa-download"></i> Download Video (Demo)';
+                    
+                    // Show success message
+                    alert('Lip dubbing generated successfully! In a real implementation, this would produce a video file with your image lip-synced to the audio.');
+                }, 3000); // Simulate 3 second processing time
+            }
+            
+            function downloadOutput() {
+                // In a real implementation, this would download the generated video
+                // For this demo, we'll create a placeholder
+                
+                alert('In a real implementation, this would download the generated video file. For this demo, no actual file is generated.');
+                
+                // Create a dummy download link
+                const link = document.createElement('a');
+                link.href = 'data:text/plain;charset=utf-8,This%20is%20a%20demo%20file.%20In%20a%20real%20implementation%2C%20this%20would%20be%20a%20video%20file.';
+                link.download = 'lip_dubbing_demo.txt';
+                link.style.display = 'none';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+            
+            // Initialize the UI
+            handleAudioSourceChange();
+        });
+    </script>
+</body>
+</html>
