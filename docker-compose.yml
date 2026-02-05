@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  sadtalker-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./outputs:/app/outputs
+      - ./checkpoints:/app/checkpoints
+    environment:
+      - FLASK_ENV=production
+      - PYTORCH_CUDA_ALLOC_CONF=device_type:CUDA
+    restart: unless-stopped
+    
+  frontend:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./sadtalker_api_client.js:/usr/share/nginx/html/sadtalker_api_client.js:ro
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - sadtalker-backend
+    restart: unless-stopped
+
+volumes:
+  uploads:
+  outputs:
+  checkpoints:
